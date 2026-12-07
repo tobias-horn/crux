@@ -34,6 +34,16 @@ export function createCruxStore(initialClimbs) {
         state.climbs = next;
         return climb;
       },
+      // Keeps id, seq (input order), createdAt and any unknown fields.
+      async updateClimb({ state }, changes) {
+        const old = state.climbs.find((c) => c.id === changes.id);
+        if (!old) throw new Error('This climb no longer exists.');
+        const climb = normalizeClimb({ ...old, ...changes, note: (changes.note ?? old.note ?? '').trim(), updatedAt: Date.now() });
+        const next = state.climbs.map((c) => (c.id === climb.id ? climb : c));
+        await repo.saveClimb(climb, next);
+        state.climbs = next;
+        return climb;
+      },
       async deleteClimb({ state }, id) {
         const next = state.climbs.filter((c) => c.id !== id);
         await repo.removeClimb(id, next);

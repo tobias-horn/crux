@@ -2,7 +2,7 @@
 
 A minimal climbing log. It's a PWA built with [Framework7](https://framework7.io) 9 in its iOS 26 (Liquid Glass) theme.
 
-- **Log**: date, grade and whether you sent it. *Details* adds the type (lead, top-rope, auto-belay) and notes. Swipe a climb left to delete it. The **…** button holds backup export/import.
+- **Log**: date, grade and whether you sent it. *Details* adds the type (lead, top-rope, auto-belay) and notes. Tap a climb to edit it, or swipe it left to delete it. The **…** button holds backup export/import.
 - **Progress**: every climb in order, with a smoothed *level* line, plus a grade pyramid.
 
 ## Grades

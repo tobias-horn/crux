@@ -500,3 +500,36 @@ body {
   color: var(--c-label2);
   margin-top: 4px;
 }
+
+/* ---------- edit sheet ---------- */
+.navbar .right.nav-confirm {
+  background: var(--c-accent);
+  color: #fff;
+}
+.navbar .right.nav-confirm .link {
+  color: #fff;
+}
+.edit-popup .log-form {
+  margin-top: 16px;
+}
+.edit-type {
+  margin: 20px 0;
+}
+.edit-type .segmented {
+  display: flex;
+}
+.edit-type .segmented .button {
+  flex: 1;
+}
+.edit-notes .item-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.edit-notes .note-input {
+  background: transparent;
+  padding: 0;
+  min-height: 96px;
+}
+.edit-delete .list-button {
+  font-weight: 500;
+}

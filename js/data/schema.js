@@ -26,6 +26,7 @@ export const DATA_VERSION = 3;
  *   type: 'lead' | 'toprope' | 'autobelay',
  *   note: string,
  *   createdAt: number  ms timestamp (0 = unknown)
+ *   updatedAt?: number ms timestamp of the last edit (optional)
  * }
  */
 

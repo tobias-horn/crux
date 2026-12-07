@@ -1,4 +1,5 @@
-import { GRADES, fmtGrade } from '../grades.js';
+import { fmtGrade } from '../grades.js';
+import { gradePicker } from '../form.js';
 import { TYPES, lastGrade } from '../store.js';
 import { openBackupMenu } from '../backup.js';
 import { toISODate, fmtDay } from '../dates.js';
@@ -8,7 +9,7 @@ const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 6.5l7 7
 
 const typeLabel = (id) => (TYPES.find((t) => t.id === id) || TYPES[0]).label;
 
-export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBeforeUnmount }) => {
+export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMounted, $onBeforeUnmount }) => {
   const climbs = $store.getters.climbs;
 
   let date = toISODate();
@@ -18,27 +19,17 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
   let type = 'lead';
   let note = '';
   let detailsOpen = false;
-  let picker;
 
-  const openPicker = () => {
-    if (!picker) {
-      picker = $f7.picker.create({
-        openIn: 'sheet',
-        backdrop: true,
-        rotateEffect: true,
-        cssClass: 'grade-picker',
-        cols: [{ values: GRADES, displayValues: GRADES.map(fmtGrade), textAlign: 'center' }],
-        on: {
-          change(p, values) {
-            grade = values[0];
-            $update();
-          },
-        },
-      });
-    }
-    picker.setValue([grade]);
-    picker.open();
-  };
+  const picker = gradePicker(
+    $f7,
+    () => grade,
+    (g) => {
+      grade = g;
+      $update();
+    },
+  );
+  const openPicker = () => picker.open();
+  const openEdit = (id) => $f7router.navigate(`/climb/${id}/`);
 
   const setType = (t) => {
     type = t;
@@ -94,7 +85,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
   $onMounted(() => document.addEventListener('visibilitychange', onVisible));
   $onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible));
 
-  $on('pageBeforeRemove', () => picker && picker.destroy());
+  $on('pageBeforeRemove', () => picker.destroy());
 
   const groups = () => {
     const byDate = new Map();
@@ -193,9 +184,9 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
         <div class="list list-strong-ios list-dividers-ios inset-ios climb-list">
           <ul>
             ${items.map((c) => $h`
-              <li class="swipeout" key=${c.id}>
+              <li class="swipeout no-chevron" key=${c.id}>
                 <div class="swipeout-content">
-                  <div class="item-content">
+                  <a class="item-link item-content" @click=${() => openEdit(c.id)}>
                     <div class="item-media">
                       <span class="status ${c.sent ? 'status-sent' : 'status-open'}" innerHTML=${c.sent ? CHECK : CROSS}></span>
                     </div>
@@ -206,7 +197,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
                       </div>
                       <div class="item-after">${typeLabel(c.type)}</div>
                     </div>
-                  </div>
+                  </a>
                 </div>
                 <div class="swipeout-actions-right">
                   <a class="color-red" @click=${(e) => remove(e, c.id)}>Delete</a>
