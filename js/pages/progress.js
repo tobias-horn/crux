@@ -1,4 +1,4 @@
-import { scoreLabel } from '../grades.js';
+import { fmtGrade, gradeAt, GRADES } from '../grades.js';
 import { chronological } from '../store.js';
 import { analyze, renderProgress, renderPyramid } from '../chart.js';
 
@@ -53,8 +53,8 @@ export default (props, { $h, $store, $el, $onMounted, $onUpdated, $onBeforeUnmou
         <div class="chart-card">
           <div class="chart-header">
             <div class="chart-caption">Level</div>
-            <div class="chart-hero">${data.level != null ? scoreLabel(data.level) : '–'}</div>
-            <div class="chart-sub">Hardest send ${data.hardest != null ? scoreLabel(data.hardest) : '–'}</div>
+            <div class="chart-hero">${data.level != null ? fmtGrade(gradeAt(data.level)) : '–'}</div>
+            <div class="chart-sub">Hardest send ${data.hardest != null ? fmtGrade(GRADES[data.hardest]) : '–'}</div>
           </div>
           <div class="progress-chart"></div>
           <div class="chart-legend">

@@ -1,5 +1,5 @@
-import { SCALE, scoreLabel } from '../grades.js';
-import { TYPES, lastScore } from '../store.js';
+import { GRADES, fmtGrade } from '../grades.js';
+import { TYPES, lastGrade } from '../store.js';
 import { openBackupMenu } from '../backup.js';
 import { toISODate, fmtDay } from '../dates.js';
 
@@ -13,7 +13,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
 
   let date = toISODate();
   let dateTouched = false; // user picked a date explicitly
-  let score = lastScore(climbs.value); // pre-select the last entered grade
+  let grade = lastGrade(climbs.value); // pre-select the last entered grade
   let sent = true;
   let type = 'lead';
   let note = '';
@@ -27,16 +27,16 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
         backdrop: true,
         rotateEffect: true,
         cssClass: 'grade-picker',
-        cols: [{ values: SCALE.map((g) => g.score), displayValues: SCALE.map((g) => g.label), textAlign: 'center' }],
+        cols: [{ values: GRADES, displayValues: GRADES.map(fmtGrade), textAlign: 'center' }],
         on: {
           change(p, values) {
-            score = Number(values[0]);
+            grade = values[0];
             $update();
           },
         },
       });
     }
-    picker.setValue([score]);
+    picker.setValue([grade]);
     picker.open();
   };
 
@@ -52,10 +52,10 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
 
   let saving = false;
   const submit = async () => {
-    if (!date || score == null || saving) return;
+    if (!date || !grade || saving) return;
     saving = true;
     try {
-      await $store.dispatch('addClimb', { date, score, sent, type, note });
+      await $store.dispatch('addClimb', { date, grade, sent, type, note });
     } catch (err) {
       $f7.dialog.alert(`The climb could not be saved: ${err.message || err}`, 'Not saved');
       return;
@@ -69,7 +69,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
     if (cb) cb.checked = true;
     const ta = $el.value.find('textarea')[0];
     if (ta) ta.value = '';
-    $f7.toast.show({ text: `${scoreLabel(score)} logged`, icon: `<i class="toast-check">${CHECK}</i>`, cssClass: 'crux-toast' });
+    $f7.toast.show({ text: `${fmtGrade(grade)} logged`, icon: `<i class="toast-check">${CHECK}</i>`, cssClass: 'crux-toast' });
     $update();
   };
 
@@ -139,7 +139,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
             <a class="item-link item-content" @click=${openPicker}>
               <div class="item-inner">
                 <div class="item-title">Grade</div>
-                <div class="item-after grade-value">${scoreLabel(score)}</div>
+                <div class="item-after grade-value">${fmtGrade(grade)}</div>
               </div>
             </a>
           </li>
@@ -201,7 +201,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
                     </div>
                     <div class="item-inner">
                       <div class="item-title">
-                        <span class="climb-grade">${scoreLabel(c.score)}</span>
+                        <span class="climb-grade">${fmtGrade(c.grade)}</span>
                         ${c.note ? $h`<div class="item-footer">${c.note}</div>` : ''}
                       </div>
                       <div class="item-after">${typeLabel(c.type)}</div>

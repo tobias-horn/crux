@@ -1,6 +1,6 @@
 import * as repo from './data/repo.js';
 import { newId, normalizeClimb } from './data/schema.js';
-import { DEFAULT_SCORE } from './grades.js';
+import { DEFAULT_GRADE } from './grades.js';
 
 export const TYPES = [
   { id: 'lead', label: 'Lead' },
@@ -14,8 +14,8 @@ export const chronological = (climbs) =>
 
 // The grade of the most recently entered climb.
 const enteredAfter = (b, a) => (b.createdAt || 0) > (a.createdAt || 0) || ((b.createdAt || 0) === (a.createdAt || 0) && b.seq > a.seq);
-export const lastScore = (climbs) =>
-  climbs.length ? climbs.reduce((a, b) => (enteredAfter(b, a) ? b : a)).score : DEFAULT_SCORE;
+export const lastGrade = (climbs) =>
+  climbs.length ? climbs.reduce((a, b) => (enteredAfter(b, a) ? b : a)).grade : DEFAULT_GRADE;
 
 export function createCruxStore(initialClimbs) {
   return Framework7.createStore({
@@ -26,9 +26,9 @@ export function createCruxStore(initialClimbs) {
     actions: {
       // Each action writes to storage first and only then updates the UI, so what
       // you see is what is saved. Errors are thrown to the caller.
-      async addClimb({ state }, { date, score, sent, type, note }) {
+      async addClimb({ state }, { date, grade, sent, type, note }) {
         const seq = state.climbs.reduce((m, c) => Math.max(m, c.seq), 0) + 1;
-        const climb = normalizeClimb({ id: newId(), seq, date, score, sent, type, note: (note || '').trim(), createdAt: Date.now() });
+        const climb = normalizeClimb({ id: newId(), seq, date, grade, sent, type, note: (note || '').trim(), createdAt: Date.now() });
         const next = [...state.climbs, climb];
         await repo.saveClimb(climb, next);
         state.climbs = next;

@@ -1,5 +1,5 @@
 // Hand-rolled SVG charts styled after Swift Charts.
-import { scoreLabel, isWholeGrade } from './grades.js';
+import { gradeRank, gradeAt, fmtGrade, isWholeGrade, GRADES } from './grades.js';
 import { fmtDay } from './dates.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -11,8 +11,8 @@ const SMOOTH = 0.3; // EMA factor applied on top
 
 export function analyze(ordered) {
   const pts = ordered
-    .map((c) => ({ ...c, g: c.score }))
-    .filter((c) => Number.isFinite(c.g))
+    .map((c) => ({ ...c, g: gradeRank(c.grade) }))
+    .filter((c) => c.g >= 0)
     .map((c, i) => ({ ...c, n: i + 1 }));
 
   pts.forEach((p, i) => {
@@ -148,11 +148,11 @@ export function renderProgress(container, data) {
 
   // grid + y labels (trailing, like Swift Charts)
   const grid = el('g', { class: 'grid' }, svg);
-  for (let g = Math.ceil(gMin); g <= gMax; g++) {
+  for (let g = Math.max(0, Math.ceil(gMin)); g <= Math.min(GRADES.length - 1, gMax); g++) {
     if (!isWholeGrade(g)) continue;
     el('line', { x1: pad.left, x2: pad.left + iw, y1: y(g), y2: y(g) }, grid);
     const t = el('text', { x: W - pad.right + 8, y: y(g), 'dominant-baseline': 'middle', class: 'axis-label' }, grid);
-    t.textContent = scoreLabel(g);
+    t.textContent = fmtGrade(GRADES[g]);
   }
   // x ticks
   niceTicks(n).forEach((v) => {
@@ -217,8 +217,8 @@ export function renderProgress(container, data) {
     sel.setAttribute('opacity', 1);
     tip.innerHTML = `
       <div class="tip-label">Climb ${p.n} · ${fmtDay(p.date)}</div>
-      <div class="tip-value">${scoreLabel(p.g)} <span>${p.sent ? 'sent' : 'not sent'}</span></div>
-      ${p.rawLevel != null ? `<div class="tip-sub">Level ${scoreLabel(p.rawLevel)}</div>` : ''}`;
+      <div class="tip-value">${fmtGrade(p.grade)} <span>${p.sent ? 'sent' : 'not sent'}</span></div>
+      ${p.rawLevel != null ? `<div class="tip-sub">Level ${fmtGrade(gradeAt(p.rawLevel))}</div>` : ''}`;
     tip.classList.add('visible');
     const tw = tip.offsetWidth;
     const left = (cx / W) * rect.width;
@@ -255,8 +255,8 @@ export function renderPyramid(container, data) {
       const ws = (r.sent / max).toFixed(4);
       const wo = (r.open / max).toFixed(4);
       return `
-      <div class="pyr-row" title="${scoreLabel(r.g)}: ${r.sent} sent, ${r.open} not sent">
-        <div class="pyr-grade">${scoreLabel(r.g)}</div>
+      <div class="pyr-row" title="${fmtGrade(GRADES[r.g])}: ${r.sent} sent, ${r.open} not sent">
+        <div class="pyr-grade">${fmtGrade(GRADES[r.g])}</div>
         <div class="pyr-track">
           ${r.sent ? `<div class="pyr-bar pyr-sent" style="width:calc((100% - 56px) * ${ws})"></div>` : ''}
           ${r.open ? `<div class="pyr-bar pyr-open" style="width:calc((100% - 56px) * ${wo})"></div>` : ''}

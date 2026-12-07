@@ -7,7 +7,7 @@ A minimal climbing log. It's a PWA built with [Framework7](https://framework7.io
 
 ## Grades
 
-Extended UIAA from 5− to 10+, including the in-between grades (7−/7, 7/7+, …). Each grade has a numeric score (7− = 40, 7−/7 = 41, … 8− = 46). Climbs store the **score**, not the label. See `js/grades.js`.
+Extended UIAA from 5− to 10+, including the in-between grades (7−/7, 7/7+, 7+/8− …). Climbs store the label itself (`"7-/7"`, ASCII minus). The order of the list in `js/grades.js` is used only for sorting and charts.
 
 ## Data
 

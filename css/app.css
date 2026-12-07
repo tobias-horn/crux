@@ -29,6 +29,19 @@
 .ios.dark {
   --f7-page-bg-color: #000;
 }
+
+/* Top spacing closer to native iOS: a 44pt bar row (+6px around the glass
+   buttons) above the 52pt large title, then the first group right below. */
+.ios {
+  --f7-navbar-height: 56px;
+}
+.ios .navbar-inner {
+  padding-top: calc(6px + var(--f7-safe-area-top));
+  padding-bottom: 6px;
+}
+.page-content > .list:first-child {
+  margin-top: 8px;
+}
 body {
   background: var(--f7-page-bg-color);
 }
