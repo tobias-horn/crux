@@ -1,0 +1,482 @@
+/* ---------- tokens ---------- */
+:root {
+  --c-accent: #007aff;
+  --c-gray: #8e8e93;
+  --c-green: #34c759;
+  --c-fill: rgba(120, 120, 128, 0.12);
+  --c-sep: rgba(60, 60, 67, 0.14);
+  --c-label2: rgba(60, 60, 67, 0.6);
+  --c-card: #fff;
+  --c-tip: #fff;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
+}
+.dark {
+  --c-accent: #0a84ff;
+  --c-gray: #8d8d93;
+  --c-green: #30d158;
+  --c-fill: rgba(118, 118, 128, 0.24);
+  --c-sep: rgba(84, 84, 88, 0.55);
+  --c-label2: rgba(235, 235, 245, 0.6);
+  --c-card: #1c1c1e;
+  --c-tip: #2c2c2e;
+}
+.ios {
+  --f7-theme-color: var(--c-accent);
+  --f7-page-bg-color: #f2f2f7;
+  --f7-list-strong-bg-color: var(--c-card);
+  --f7-block-title-text-color: var(--c-label2);
+}
+.ios.dark {
+  --f7-page-bg-color: #000;
+}
+body {
+  background: var(--f7-page-bg-color);
+}
+
+/* ---------- tabbar icons ---------- */
+.tabbar .tab-link i.icon {
+  width: 28px;
+  height: 28px;
+}
+.tabbar .tab-link i.icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+/* ---------- log form ---------- */
+.log-form .item-title {
+  font-size: 17px;
+}
+.date-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  background: var(--c-fill);
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 17px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  min-height: 34px;
+  text-align: center;
+}
+.date-input::-webkit-date-and-time-value {
+  text-align: center;
+}
+.log-form .item-after.grade-value {
+  color: var(--f7-text-color);
+  font-family: var(--font-rounded);
+  font-weight: 600;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  background: var(--c-fill);
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-width: 52px;
+  justify-content: center;
+}
+.log-form .item-after {
+  align-items: center;
+}
+
+/* details disclosure */
+.details-toggle {
+  cursor: pointer;
+  color: var(--f7-text-color);
+}
+.details-toggle .item-after {
+  gap: 8px;
+}
+.details-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--c-gray);
+  border-bottom: 2px solid var(--c-gray);
+  transform: rotate(-45deg);
+  transition: transform 250ms ease;
+  margin-right: 2px;
+}
+.details-open .details-chevron {
+  transform: translateY(-3px) rotate(45deg);
+}
+.details-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.details-open .details-body {
+  grid-template-rows: 1fr;
+}
+.details-body-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.details-content {
+  padding: 4px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.details-content .segmented {
+  width: 100%;
+  display: flex;
+}
+.details-content .segmented .button {
+  flex: 1;
+}
+.list .note-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-fill);
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 17px;
+  padding: 10px 12px;
+  resize: none;
+  min-height: 84px;
+}
+.note-input::placeholder {
+  color: var(--c-label2);
+}
+
+.log-submit {
+  margin-top: 20px;
+}
+.log-submit .button {
+  font-weight: 600;
+}
+
+/* ---------- climb list ---------- */
+.climb-list .item-content {
+  min-height: 52px;
+}
+.status {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.status svg {
+  width: 16px;
+  height: 16px;
+}
+.status-sent {
+  background: var(--c-green);
+  color: #fff;
+}
+.status-open {
+  background: var(--c-fill);
+  color: var(--c-gray);
+}
+.climb-grade {
+  font-family: var(--font-rounded);
+  font-weight: 600;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.climb-list .item-footer {
+  white-space: normal;
+  color: var(--c-label2);
+  margin-top: 2px;
+}
+.climb-list .item-title {
+  white-space: normal;
+}
+.empty-hint {
+  text-align: center;
+  color: var(--c-label2);
+  margin-top: 32px;
+}
+
+/* toast */
+.crux-toast .toast-check {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+}
+.crux-toast .toast-check svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- progress ---------- */
+.chart-card {
+  background: var(--c-card);
+  border-radius: 26px;
+  margin: 8px 16px 16px;
+  padding: 16px 16px 14px;
+}
+.chart-header {
+  margin-bottom: 8px;
+}
+.chart-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-label2);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.chart-hero {
+  font-family: var(--font-rounded);
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.chart-sub {
+  font-size: 15px;
+  color: var(--c-label2);
+}
+.chart-footnote {
+  font-size: 13px;
+  color: var(--c-label2);
+  margin: -8px 32px 24px;
+  line-height: 1.35;
+}
+
+.progress-chart {
+  position: relative;
+  margin-top: 8px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chart-svg {
+  display: block;
+  overflow: visible;
+}
+.chart-svg .grid line {
+  stroke: var(--c-sep);
+  stroke-width: 1;
+}
+.chart-svg .grid .baseline {
+  stroke: var(--c-gray);
+  stroke-opacity: 0.5;
+}
+.chart-svg .axis-label {
+  font-size: 11px;
+  fill: var(--c-label2);
+  font-variant-numeric: tabular-nums;
+}
+.chart-svg .area-stop-top {
+  stop-color: var(--c-accent);
+  stop-opacity: 0.28;
+}
+.chart-svg .area-stop-bottom {
+  stop-color: var(--c-accent);
+  stop-opacity: 0;
+}
+.chart-svg .level-line {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart-svg .dot-sent {
+  fill: var(--c-accent);
+  fill-opacity: 0.4;
+}
+.chart-svg .dot-open {
+  fill: none;
+  stroke: var(--c-gray);
+  stroke-width: 1.25;
+}
+.chart-svg .level-end {
+  fill: var(--c-accent);
+  stroke: var(--c-card);
+  stroke-width: 2.5;
+}
+.chart-svg .selection {
+  transition: opacity 150ms;
+  pointer-events: none;
+}
+.chart-svg .rule {
+  stroke: var(--c-gray);
+  stroke-width: 1;
+}
+.chart-svg .sel-dot {
+  stroke: var(--c-card);
+  stroke-width: 2;
+}
+.chart-svg .sel-dot.is-sent {
+  fill: var(--c-accent);
+}
+.chart-svg .sel-dot.is-open {
+  fill: var(--c-gray);
+}
+.chart-svg .sel-level {
+  fill: var(--c-card);
+  stroke: var(--c-accent);
+  stroke-width: 2;
+}
+.chart-tip {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  transform: translateY(-100%) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--c-tip);
+  box-shadow: 0 0 0 0.5px var(--c-sep), 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  transition: opacity 120ms, transform 120ms;
+}
+.chart-tip.visible {
+  opacity: 1;
+  transform: translateY(-100%) scale(1);
+}
+.tip-label,
+.tip-sub {
+  font-size: 12px;
+  color: var(--c-label2);
+}
+.tip-value {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.tip-value span {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-label2);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--c-label2);
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-line {
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+.lg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.lg-sent {
+  background: var(--c-accent);
+  opacity: 0.55;
+}
+.lg-open {
+  border: 1.25px solid var(--c-gray);
+}
+
+/* stats */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 4px 0 16px;
+}
+.stat-row > div + div {
+  border-left: 1px solid var(--c-sep);
+  padding-left: 12px;
+}
+.stat-value {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value small {
+  font-size: 15px;
+  color: var(--c-label2);
+  margin-left: 1px;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--c-label2);
+}
+
+/* grade distribution */
+.pyramid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pyr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pyr-grade {
+  width: 34px;
+  flex: none;
+  font-family: var(--font-rounded);
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pyr-track {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.pyr-bar {
+  height: 16px;
+  min-width: 4px;
+  border-radius: 4px;
+}
+.pyr-sent {
+  background: var(--c-accent);
+}
+.pyr-open {
+  background: var(--c-gray);
+  opacity: 0.55;
+}
+.pyr-count {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pyr-count span {
+  font-weight: 400;
+  color: var(--c-label2);
+}
+
+/* empty */
+.empty-card {
+  text-align: center;
+  padding: 36px 24px 32px;
+}
+.empty-art {
+  width: 96px;
+  height: 60px;
+  color: var(--c-accent);
+  margin-bottom: 12px;
+}
+.empty-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+.empty-text {
+  font-size: 15px;
+  color: var(--c-label2);
+  margin-top: 4px;
+}

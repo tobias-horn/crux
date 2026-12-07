@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Crux">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A minimal climbing log.">
+  <title>Crux</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <div class="views tabs safe-areas">
+      <div class="toolbar toolbar-bottom tabbar tabbar-icons">
+        <div class="toolbar-inner">
+          <div class="toolbar-pane">
+            <a href="#view-log" class="tab-link tab-link-active">
+              <i class="icon">
+                <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9.5v9M9.5 14h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </i>
+              <span class="tabbar-label">Log</span>
+            </a>
+            <a href="#view-progress" class="tab-link">
+              <i class="icon">
+                <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 22.5h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 18.5l5.5-6 4.5 3.5 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </i>
+              <span class="tabbar-label">Progress</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div id="view-log" class="view view-main tab tab-active" data-url="/"></div>
+      <div id="view-progress" class="view tab" data-url="/progress/"></div>
+    </div>
+  </div>
+  <script src="vendor/framework7/framework7-bundle.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
