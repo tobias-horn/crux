@@ -1,23 +1,35 @@
-// UIAA grade ladder, easiest → hardest. Edit this array to change the scale;
-// stored climbs keep their grade string, the chart uses its position here.
-export const GRADES = [
-  '3-', '3', '3+',
-  '4-', '4', '4+',
-  '5-', '5', '5+',
-  '6-', '6', '6+',
-  '7-', '7', '7+',
-  '8-', '8', '8+',
-  '9-', '9', '9+',
-  '10-', '10', '10+',
-  '11-', '11', '11+',
-];
+// Extended UIAA scale as used in the gym. Climbs store the numeric score, never the
+// label, so labels can change without touching data.
+//
+// Score steps by 1 per half grade: 7− = 40, 7−/7 = 41, 7 = 42, 7/7+ = 43, 7+ = 44,
+// 7+/8− = 45, 8− = 46 … (6 steps per full grade).
 
-export const DEFAULT_GRADE = '6';
+const M = '−'; // typographic minus
 
-export const gradeIndex = (g) => GRADES.indexOf(g);
+export function scoreLabel(score) {
+  const s = Math.round(score);
+  const n = Math.floor((s - 40) / 6) + 7;
+  const r = s - (40 + (n - 7) * 6);
+  return [`${n}${M}`, `${n}${M}/${n}`, `${n}`, `${n}/${n}+`, `${n}+`, `${n}+/${n + 1}${M}`][r];
+}
 
-// Typographic minus for display ("6−" instead of "6-").
-export const fmtGrade = (g) => (g == null ? '–' : String(g).replace('-', '−'));
+export const MIN_SCORE = 28; // 5−
+export const MAX_SCORE = 62; // 10+
+export const DEFAULT_SCORE = 36; // 6
 
-// Turns a fractional position on the ladder back into the nearest grade.
-export const gradeAt = (i) => GRADES[Math.max(0, Math.min(GRADES.length - 1, Math.round(i)))];
+// The grades offered in the picker, easiest → hardest.
+export const SCALE = Array.from({ length: MAX_SCORE - MIN_SCORE + 1 }, (_, i) => {
+  const score = MIN_SCORE + i;
+  return { score, label: scoreLabel(score) };
+});
+
+// Plain grades (no +/−/slash) get grid lines in charts.
+export const isWholeGrade = (score) => (((score - 40) % 6) + 6) % 6 === 2;
+
+// v1 stored plain UIAA strings like "6+" or "7-".
+export function legacyGradeToScore(grade) {
+  const m = /^(\d+)([+-]?)$/.exec(String(grade).trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  return 40 + (n - 7) * 6 + (m[2] === '-' ? 0 : m[2] === '+' ? 4 : 2);
+}

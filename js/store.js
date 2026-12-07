@@ -1,7 +1,6 @@
-import { DEFAULT_GRADE } from './grades.js';
-
-// Bump the version in the key only together with a migration in load().
-const KEY = 'crux.v1';
+import * as repo from './data/repo.js';
+import { newId, normalizeClimb } from './data/schema.js';
+import { DEFAULT_SCORE } from './grades.js';
 
 export const TYPES = [
   { id: 'lead', label: 'Lead' },
@@ -9,56 +8,41 @@ export const TYPES = [
   { id: 'autobelay', label: 'Auto-belay' },
 ];
 
-function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && Array.isArray(data.climbs)) return data;
-  } catch (e) {
-    /* fall through */
-  }
-  return { climbs: [], lastGrade: DEFAULT_GRADE };
-}
-
-function save(state) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ climbs: state.climbs, lastGrade: state.lastGrade }));
-  } catch (e) {
-    console.error('Could not save', e);
-  }
-}
-
 // Chronological order: by date, then by input order (seq) within a date.
 export const chronological = (climbs) =>
-  [...climbs].sort((a, b) => (a.date === b.date ? a.seq - b.seq : a.date < b.date ? -1 : 1));
+  [...climbs].sort((a, b) => (a.date === b.date ? a.seq - b.seq || (a.id < b.id ? -1 : 1) : a.date < b.date ? -1 : 1));
 
-export function createCruxStore() {
-  const initial = load();
+// The grade of the most recently entered climb.
+const enteredAfter = (b, a) => (b.createdAt || 0) > (a.createdAt || 0) || ((b.createdAt || 0) === (a.createdAt || 0) && b.seq > a.seq);
+export const lastScore = (climbs) =>
+  climbs.length ? climbs.reduce((a, b) => (enteredAfter(b, a) ? b : a)).score : DEFAULT_SCORE;
+
+export function createCruxStore(initialClimbs) {
   return Framework7.createStore({
-    state: { climbs: initial.climbs, lastGrade: initial.lastGrade || DEFAULT_GRADE },
+    state: { climbs: initialClimbs },
     getters: {
       climbs: ({ state }) => state.climbs,
-      lastGrade: ({ state }) => state.lastGrade,
     },
     actions: {
-      addClimb({ state }, { date, grade, sent, type, note }) {
+      // Each action writes to storage first and only then updates the UI, so what
+      // you see is what is saved. Errors are thrown to the caller.
+      async addClimb({ state }, { date, score, sent, type, note }) {
         const seq = state.climbs.reduce((m, c) => Math.max(m, c.seq), 0) + 1;
-        const climb = {
-          id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-          seq,
-          date,
-          grade,
-          sent: !!sent,
-          type: type || 'lead',
-          note: (note || '').trim(),
-        };
-        state.climbs = [...state.climbs, climb];
-        state.lastGrade = grade;
-        save(state);
+        const climb = normalizeClimb({ id: newId(), seq, date, score, sent, type, note: (note || '').trim(), createdAt: Date.now() });
+        const next = [...state.climbs, climb];
+        await repo.saveClimb(climb, next);
+        state.climbs = next;
         return climb;
       },
-      deleteClimb({ state }, id) {
-        state.climbs = state.climbs.filter((c) => c.id !== id);
-        save(state);
+      async deleteClimb({ state }, id) {
+        const next = state.climbs.filter((c) => c.id !== id);
+        await repo.removeClimb(id, next);
+        state.climbs = next;
+      },
+      async importBackup({ state }, file) {
+        const { climbs, added } = await repo.importBackup(file, state.climbs);
+        state.climbs = climbs;
+        return added;
       },
     },
   });

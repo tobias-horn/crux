@@ -1,5 +1,6 @@
-import { GRADES, fmtGrade } from '../grades.js';
-import { TYPES } from '../store.js';
+import { SCALE, scoreLabel } from '../grades.js';
+import { TYPES, lastScore } from '../store.js';
+import { openBackupMenu } from '../backup.js';
 import { toISODate, fmtDay } from '../dates.js';
 
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -12,7 +13,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
 
   let date = toISODate();
   let dateTouched = false; // user picked a date explicitly
-  let grade = $store.state.lastGrade;
+  let score = lastScore(climbs.value); // pre-select the last entered grade
   let sent = true;
   let type = 'lead';
   let note = '';
@@ -26,16 +27,16 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
         backdrop: true,
         rotateEffect: true,
         cssClass: 'grade-picker',
-        cols: [{ values: GRADES, displayValues: GRADES.map(fmtGrade), textAlign: 'center' }],
+        cols: [{ values: SCALE.map((g) => g.score), displayValues: SCALE.map((g) => g.label), textAlign: 'center' }],
         on: {
           change(p, values) {
-            grade = values[0];
+            score = Number(values[0]);
             $update();
           },
         },
       });
     }
-    picker.setValue([grade]);
+    picker.setValue([score]);
     picker.open();
   };
 
@@ -49,9 +50,18 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
     $update();
   };
 
-  const submit = () => {
-    if (!date || !grade) return;
-    $store.dispatch('addClimb', { date, grade, sent, type, note });
+  let saving = false;
+  const submit = async () => {
+    if (!date || score == null || saving) return;
+    saving = true;
+    try {
+      await $store.dispatch('addClimb', { date, score, sent, type, note });
+    } catch (err) {
+      $f7.dialog.alert(`The climb could not be saved: ${err.message || err}`, 'Not saved');
+      return;
+    } finally {
+      saving = false;
+    }
     // Keep date, grade and type for the next climb of the session; clear notes.
     note = '';
     sent = true;
@@ -59,13 +69,18 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
     if (cb) cb.checked = true;
     const ta = $el.value.find('textarea')[0];
     if (ta) ta.value = '';
-    $f7.toast.show({ text: `${fmtGrade(grade)} logged`, icon: `<i class="toast-check">${CHECK}</i>`, cssClass: 'crux-toast' });
+    $f7.toast.show({ text: `${scoreLabel(score)} logged`, icon: `<i class="toast-check">${CHECK}</i>`, cssClass: 'crux-toast' });
     $update();
   };
 
   const remove = (e, id) => {
     const li = e.target.closest('li.swipeout');
-    $f7.swipeout.delete(li, () => $store.dispatch('deleteClimb', id));
+    $f7.swipeout.delete(li, () =>
+      $store.dispatch('deleteClimb', id).catch((err) => {
+        $f7.dialog.alert(`The climb could not be deleted: ${err.message || err}`, 'Not deleted');
+        $update();
+      }),
+    );
   };
 
   // An installed PWA can be resumed days later: keep the default date current.
@@ -98,6 +113,11 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
       <div class="navbar-bg"></div>
       <div class="navbar-inner">
         <div class="title">Log</div>
+        <div class="right">
+          <a class="link icon-only" aria-label="Backup" @click=${(e) => openBackupMenu($f7, $store, e.currentTarget)}>
+            <svg class="nav-icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="7" cy="14" r="2.1" fill="currentColor"/><circle cx="14" cy="14" r="2.1" fill="currentColor"/><circle cx="21" cy="14" r="2.1" fill="currentColor"/></svg>
+          </a>
+        </div>
         <div class="title-large"><div class="title-large-text">Log</div></div>
       </div>
     </div>
@@ -119,7 +139,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
             <a class="item-link item-content" @click=${openPicker}>
               <div class="item-inner">
                 <div class="item-title">Grade</div>
-                <div class="item-after grade-value">${fmtGrade(grade)}</div>
+                <div class="item-after grade-value">${scoreLabel(score)}</div>
               </div>
             </a>
           </li>
@@ -181,7 +201,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBefo
                     </div>
                     <div class="item-inner">
                       <div class="item-title">
-                        <span class="climb-grade">${fmtGrade(c.grade)}</span>
+                        <span class="climb-grade">${scoreLabel(c.score)}</span>
                         ${c.note ? $h`<div class="item-footer">${c.note}</div>` : ''}
                       </div>
                       <div class="item-after">${typeLabel(c.type)}</div>

@@ -44,6 +44,13 @@ body {
   display: block;
 }
 
+/* navbar glass button */
+.navbar .nav-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
 /* ---------- log form ---------- */
 .log-form .item-title {
   font-size: 17px;
@@ -423,7 +430,7 @@ body {
   gap: 10px;
 }
 .pyr-grade {
-  width: 34px;
+  width: 52px;
   flex: none;
   font-family: var(--font-rounded);
   font-weight: 600;

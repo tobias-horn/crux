@@ -1,5 +1,6 @@
-// Bump VERSION on every deploy that changes files, so clients pick up the new build.
-const VERSION = 'crux-v1';
+// Bump VERSION on every deploy so installed apps drop the old cache.
+// The service worker never touches app data (IndexedDB / localStorage).
+const VERSION = 'crux-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -10,6 +11,10 @@ const ASSETS = [
   'js/grades.js',
   'js/dates.js',
   'js/chart.js',
+  'js/backup.js',
+  'js/data/db.js',
+  'js/data/repo.js',
+  'js/data/schema.js',
   'js/pages/log.js',
   'js/pages/progress.js',
   'vendor/framework7/framework7-bundle.min.css',
@@ -20,7 +25,13 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // Cache files one by one so a single missing file can't break the install.
+  e.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => Promise.allSettled(ASSETS.map((a) => c.add(new Request(a, { cache: 'reload' })))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -32,12 +43,18 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network first (fresh code while developing), cache as offline fallback.
+// Network first (always the latest code when online), cache as offline fallback.
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  // Revalidate with the server (cheap 304s) instead of trusting the HTTP cache.
+  // A navigate-mode request can't be re-initialised, so rebuild it from its URL.
+  const fresh =
+    request.mode === 'navigate'
+      ? new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' })
+      : new Request(request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(request)
+    fetch(fresh)
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
@@ -45,6 +62,10 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(request, { ignoreSearch: true }).then((r) => r || caches.match('./'))),
+      .catch(() =>
+        caches
+          .match(request, { ignoreSearch: true })
+          .then((r) => r || (request.mode === 'navigate' ? caches.match('index.html') : Response.error())),
+      ),
   );
 });

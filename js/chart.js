@@ -1,5 +1,5 @@
 // Hand-rolled SVG charts styled after Swift Charts.
-import { GRADES, gradeIndex, fmtGrade } from './grades.js';
+import { scoreLabel, isWholeGrade } from './grades.js';
 import { fmtDay } from './dates.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -11,8 +11,8 @@ const SMOOTH = 0.3; // EMA factor applied on top
 
 export function analyze(ordered) {
   const pts = ordered
-    .map((c) => ({ ...c, g: gradeIndex(c.grade) }))
-    .filter((c) => c.g >= 0)
+    .map((c) => ({ ...c, g: c.score }))
+    .filter((c) => Number.isFinite(c.g))
     .map((c, i) => ({ ...c, n: i + 1 }));
 
   pts.forEach((p, i) => {
@@ -114,7 +114,6 @@ function niceTicks(max, count = 4) {
   return [1, ...ticks];
 }
 
-const isWholeGrade = (i) => /^\d+$/.test(GRADES[i]);
 
 // ---------- progress chart ----------
 
@@ -128,13 +127,13 @@ export function renderProgress(container, data) {
   const ih = H - pad.top - pad.bottom;
 
   const gs = pts.map((p) => p.g);
-  let gMin = Math.max(0, Math.min(...gs) - 1);
-  let gMax = Math.min(GRADES.length - 1, Math.max(...gs) + 1);
-  // keep at least ~2 whole grades visible
-  while (gMax - gMin < 6) {
-    if (gMin > 0) gMin--;
-    if (gMax - gMin < 6 && gMax < GRADES.length - 1) gMax++;
-    if (gMin === 0 && gMax === GRADES.length - 1) break;
+  // A little headroom, and at least two whole grades (12 steps) tall.
+  let gMin = Math.min(...gs) - 2;
+  let gMax = Math.max(...gs) + 2;
+  if (gMax - gMin < 12) {
+    const mid = (gMax + gMin) / 2;
+    gMin = mid - 6;
+    gMax = mid + 6;
   }
   const n = pts.length;
   const xMax = Math.max(n, 2);
@@ -153,7 +152,7 @@ export function renderProgress(container, data) {
     if (!isWholeGrade(g)) continue;
     el('line', { x1: pad.left, x2: pad.left + iw, y1: y(g), y2: y(g) }, grid);
     const t = el('text', { x: W - pad.right + 8, y: y(g), 'dominant-baseline': 'middle', class: 'axis-label' }, grid);
-    t.textContent = GRADES[g];
+    t.textContent = scoreLabel(g);
   }
   // x ticks
   niceTicks(n).forEach((v) => {
@@ -218,8 +217,8 @@ export function renderProgress(container, data) {
     sel.setAttribute('opacity', 1);
     tip.innerHTML = `
       <div class="tip-label">Climb ${p.n} · ${fmtDay(p.date)}</div>
-      <div class="tip-value">${fmtGrade(p.grade)} <span>${p.sent ? 'sent' : 'not sent'}</span></div>
-      ${p.rawLevel != null ? `<div class="tip-sub">Level ${fmtGrade(GRADES[Math.round(p.rawLevel)])}</div>` : ''}`;
+      <div class="tip-value">${scoreLabel(p.g)} <span>${p.sent ? 'sent' : 'not sent'}</span></div>
+      ${p.rawLevel != null ? `<div class="tip-sub">Level ${scoreLabel(p.rawLevel)}</div>` : ''}`;
     tip.classList.add('visible');
     const tw = tip.offsetWidth;
     const left = (cx / W) * rect.width;
@@ -256,8 +255,8 @@ export function renderPyramid(container, data) {
       const ws = (r.sent / max).toFixed(4);
       const wo = (r.open / max).toFixed(4);
       return `
-      <div class="pyr-row" title="${fmtGrade(GRADES[r.g])}: ${r.sent} sent, ${r.open} not sent">
-        <div class="pyr-grade">${fmtGrade(GRADES[r.g])}</div>
+      <div class="pyr-row" title="${scoreLabel(r.g)}: ${r.sent} sent, ${r.open} not sent">
+        <div class="pyr-grade">${scoreLabel(r.g)}</div>
         <div class="pyr-track">
           ${r.sent ? `<div class="pyr-bar pyr-sent" style="width:calc((100% - 56px) * ${ws})"></div>` : ''}
           ${r.open ? `<div class="pyr-bar pyr-open" style="width:calc((100% - 56px) * ${wo})"></div>` : ''}

@@ -1,8 +1,11 @@
+import * as repo from './data/repo.js';
 import { createCruxStore } from './store.js';
 import LogPage from './pages/log.js';
 import ProgressPage from './pages/progress.js';
 
-const store = createCruxStore();
+const climbs = await repo.load();
+const store = createCruxStore(climbs);
+repo.requestPersistence();
 
 const app = new Framework7({
   el: '#app',
