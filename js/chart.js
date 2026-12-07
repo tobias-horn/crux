@@ -22,20 +22,24 @@ export function analyze(ordered) {
       .map((c) => c.g)
       .sort((a, b) => b - a)
       .slice(0, TOP);
-    p.level = sends.length ? sends.reduce((s, g) => s + g, 0) / sends.length : null;
+    p.rawLevel = sends.length ? sends.reduce((s, g) => s + g, 0) / sends.length : null;
   });
 
-  // Light exponential smoothing so the trend reads as a curve, not a staircase.
+  // The drawn line gets light exponential smoothing so it reads as a curve, not a
+  // staircase; numbers shown to the user (hero, tooltip) use the raw level.
   let ema = null;
   pts.forEach((p) => {
-    if (p.level == null) return;
-    ema = ema == null ? p.level : ema + SMOOTH * (p.level - ema);
+    if (p.rawLevel == null) {
+      p.level = null;
+      return;
+    }
+    ema = ema == null ? p.rawLevel : ema + SMOOTH * (p.rawLevel - ema);
     p.level = ema;
   });
 
   const sends = pts.filter((p) => p.sent);
   const hardest = sends.length ? Math.max(...sends.map((p) => p.g)) : null;
-  const last = [...pts].reverse().find((p) => p.level != null);
+  const last = [...pts].reverse().find((p) => p.rawLevel != null);
 
   const byGrade = new Map();
   pts.forEach((p) => {
@@ -49,7 +53,7 @@ export function analyze(ordered) {
     total: pts.length,
     sends: sends.length,
     hardest,
-    level: last ? last.level : null,
+    level: last ? last.rawLevel : null,
     pyramid: [...byGrade.values()].sort((a, b) => b.g - a.g),
   };
 }
@@ -215,7 +219,7 @@ export function renderProgress(container, data) {
     tip.innerHTML = `
       <div class="tip-label">Climb ${p.n} · ${fmtDay(p.date)}</div>
       <div class="tip-value">${fmtGrade(p.grade)} <span>${p.sent ? 'sent' : 'not sent'}</span></div>
-      ${p.level != null ? `<div class="tip-sub">Level ${fmtGrade(GRADES[Math.round(p.level)])}</div>` : ''}`;
+      ${p.rawLevel != null ? `<div class="tip-sub">Level ${fmtGrade(GRADES[Math.round(p.rawLevel)])}</div>` : ''}`;
     tip.classList.add('visible');
     const tw = tip.offsetWidth;
     const left = (cx / W) * rect.width;

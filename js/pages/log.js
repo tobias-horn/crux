@@ -7,10 +7,11 @@ const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 6.5l7 7
 
 const typeLabel = (id) => (TYPES.find((t) => t.id === id) || TYPES[0]).label;
 
-export default (props, { $h, $f7, $store, $update, $on, $el }) => {
+export default (props, { $h, $f7, $store, $update, $on, $el, $onMounted, $onBeforeUnmount }) => {
   const climbs = $store.getters.climbs;
 
   let date = toISODate();
+  let dateTouched = false; // user picked a date explicitly
   let grade = $store.state.lastGrade;
   let sent = true;
   let type = 'lead';
@@ -67,6 +68,17 @@ export default (props, { $h, $f7, $store, $update, $on, $el }) => {
     $f7.swipeout.delete(li, () => $store.dispatch('deleteClimb', id));
   };
 
+  // An installed PWA can be resumed days later: keep the default date current.
+  const onVisible = () => {
+    if (document.visibilityState !== 'visible' || dateTouched) return;
+    if (date !== toISODate()) {
+      date = toISODate();
+      $update();
+    }
+  };
+  $onMounted(() => document.addEventListener('visibilitychange', onVisible));
+  $onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible));
+
   $on('pageBeforeRemove', () => picker && picker.destroy());
 
   const groups = () => {
@@ -98,7 +110,7 @@ export default (props, { $h, $f7, $store, $update, $on, $el }) => {
                 <div class="item-title">Date</div>
                 <div class="item-after">
                   <input type="date" class="date-input" value=${date} max=${toISODate()}
-                    @change=${(e) => { date = e.target.value || toISODate(); $update(); }} />
+                    @change=${(e) => { date = e.target.value || toISODate(); dateTouched = date !== toISODate(); $update(); }} />
                 </div>
               </div>
             </div>
