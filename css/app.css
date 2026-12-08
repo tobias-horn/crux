@@ -533,3 +533,20 @@ body {
 .edit-delete .list-button {
   font-weight: 500;
 }
+
+/* chart: compressed strip for easy climbs, clipped markers */
+.chart-svg .strip {
+  fill: var(--c-fill);
+  opacity: 0.5;
+}
+.chart-svg .axis-label-dim {
+  opacity: 0.6;
+}
+.chart-svg .clip-sent {
+  fill: var(--c-accent);
+  fill-opacity: 0.4;
+}
+.chart-svg .clip-open {
+  fill: var(--c-gray);
+  fill-opacity: 0.6;
+}

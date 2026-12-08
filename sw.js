@@ -1,6 +1,6 @@
 // Bump VERSION on every deploy so installed apps drop the old cache.
 // The service worker never touches app data (IndexedDB / localStorage).
-const VERSION = 'crux-v4';
+const VERSION = 'crux-v5';
 const ASSETS = [
   './',
   'index.html',

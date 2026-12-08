@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crux Chart Lab</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <style>
+    body { margin: 0; padding: 16px; font-family: -apple-system, system-ui, sans-serif; background: #f2f2f7; color: #000; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h2 { font-size: 17px; margin: 28px 0 8px; }
+    p.lead { color: var(--c-label2); margin: 0 0 12px; font-size: 14px; }
+    nav a { margin-right: 12px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(var(--cols), 343px); gap: 12px; align-items: start; }
+    .card { background: #fff; border-radius: 22px; padding: 12px 12px 10px; }
+    .card h3 { margin: 0; font-size: 13px; font-weight: 600; }
+    .card .meta { font-size: 12px; color: var(--c-label2); margin: 2px 0 2px; }
+    .card .hero { font-family: var(--font-rounded); font-size: 26px; font-weight: 700; }
+    .card .hero small { font-size: 12px; font-weight: 500; color: var(--c-label2); margin-left: 6px; font-family: -apple-system, system-ui; }
+    .progress-chart { margin-top: 4px; }
+    .rowlabel { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--c-label2); margin-top: 8px; }
+    table { border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 5px 9px; text-align: right; border-bottom: 1px solid #eee; font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child { text-align: left; }
+    td.best { font-weight: 700; color: #1a7f37; }
+  </style>
+</head>
+<body>
+  <h1>Chart lab</h1>
+  <p class="lead">Synthetic climbers rendered with the app's real chart code. The dashed line is the simulated true ability.</p>
+  <nav>
+    <a href="?view=levels">Level rules</a>
+    <a href="?view=scales">Y-scales</a>
+    <a href="?view=metrics">Metrics</a>
+    <a href="?view=final">Final</a>
+  </nav>
+  <div id="out"></div>
+
+  <script type="module">
+    import { analyze, renderProgress } from '../js/chart.js';
+    import { gradeAt, fmtGrade } from '../js/grades.js';
+    import { DATASETS as BIG, SMALL } from './datasets.js';
+    const params0 = new URLSearchParams(location.search);
+    const DATASETS = params0.get('big') ? BIG : SMALL;
+
+    const LEVELS = {
+      'climbs 20 / top 5 / ema .3 (current)': { method: 'climbs', window: 20, top: 5, smooth: 0.3, minSends: 1, adaptive: false },
+      'climbs 10 / top 3 / ema .3': { method: 'climbs', window: 10, top: 3, smooth: 0.3, minSends: 1, adaptive: false },
+      'climbs 12 / top 3 / ema .5': { method: 'climbs', window: 12, top: 3, smooth: 0.5, minSends: 1, adaptive: false },
+      'sends 10 / top 3 / ema .3': { method: 'sends', window: 10, top: 3, smooth: 0.3, minSends: 1, adaptive: false },
+      'session top 3 / ema .5': { method: 'session', top: 3, smooth: 0.5, minSends: 1, adaptive: false },
+      'session top 3 / ema .35': { method: 'session', top: 3, smooth: 0.35, minSends: 1, adaptive: false },
+      'sends 10 / top 3 / ema .3 +start': { method: 'sends', window: 10, top: 3, smooth: 0.3, minSends: 3, adaptive: true },
+      'sends 8 / top 3 / ema .4 +start': { method: 'sends', window: 8, top: 3, smooth: 0.4, minSends: 3, adaptive: true },
+      'sends 12 / top 3 / ema .3 +start': { method: 'sends', window: 12, top: 3, smooth: 0.3, minSends: 3, adaptive: true },
+      'sends 15 / top 4 / ema .3 +start': { method: 'sends', window: 15, top: 4, smooth: 0.3, minSends: 3, adaptive: true },
+      'sends 10 / top 3 / ema .2 +start': { method: 'sends', window: 10, top: 3, smooth: 0.2, minSends: 3, adaptive: true },
+      'sends 12 / top 3 / raw +start': { method: 'sends', window: 12, top: 3, smooth: 1, minSends: 3, adaptive: true },
+      'sends 12 / top 3 / ema .5 +start': { method: 'sends', window: 12, top: 3, smooth: 0.5, minSends: 3, adaptive: true },
+      'sends 12 / top 3 / ema .5 start6': { method: 'sends', window: 12, top: 3, smooth: 0.5, minSends: 6, adaptive: true },
+      'sends 12 / top 3 / ema .4 start6': { method: 'sends', window: 12, top: 3, smooth: 0.4, minSends: 6, adaptive: true },
+      'sends 10 / top 3 / ema .5 start6': { method: 'sends', window: 10, top: 3, smooth: 0.5, minSends: 6, adaptive: true },
+      'sends 12 / top 3 / ema .3 no-adapt': { method: 'sends', window: 12, top: 3, smooth: 0.3, minSends: 3, adaptive: false },
+    };
+    const SCALES = {
+      'linear (current)': { scale: 'linear' },
+      'robust (clip easy)': { scale: 'robust' },
+      'focus (compress easy)': { scale: 'focus' },
+      'focus tight (app default)': { scale: 'focus', below: 3, minSpan: 9, strip: 0.2 },
+      'focus tight, strip .22': { scale: 'focus', below: 3, minSpan: 9, strip: 0.22 },
+    };
+
+    const params = new URLSearchParams(location.search);
+    const view = params.get('view') || 'levels';
+    const only = params.get('ds');
+    const sets = only ? [...SMALL, ...BIG].filter((d) => only.split(',').includes(d.id)) : DATASETS;
+    const out = document.getElementById('out');
+
+    function truthLine(holder, data, opts) {
+      // overlay the true ability as a dashed line, using the chart's own geometry
+      const svg = holder.querySelector('svg');
+      const pts = opts.last ? data.pts.slice(-opts.last) : data.pts;
+      const dots = [...svg.querySelectorAll('.dots > *')];
+      const ys = pts.map((p, i) => {
+        const d = dots[i];
+        const cx = d.getAttribute('cx') ?? +d.getAttribute('x') + 1;
+        return [cx, null, p];
+      });
+      // map truth with linear interpolation between grid lines is not exposed; approximate
+      // using dots of the same grade: find y for a grade from any dot at that grade.
+      const yOf = new Map();
+      pts.forEach((p, i) => dots[i].tagName === 'circle' && yOf.set(p.g, +dots[i].getAttribute('cy')));
+      const keys = [...yOf.keys()].sort((a, b) => a - b);
+      const interp = (g) => {
+        let lo = keys[0], hi = keys[keys.length - 1];
+        for (const k of keys) { if (k <= g) lo = k; if (k >= g) { hi = k; break; } }
+        if (lo === hi) return yOf.get(lo);
+        return yOf.get(lo) + ((g - lo) / (hi - lo)) * (yOf.get(hi) - yOf.get(lo));
+      };
+      const d = ys.map(([cx, , p], i) => `${i ? 'L' : 'M'}${cx},${interp(p.truth)}`).join('');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#ff9500');
+      path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('stroke-dasharray', '4 3');
+      svg.appendChild(path);
+    }
+
+    function card(parent, title, meta, ds, levelOpts, scaleOpts, showTruth = true) {
+      const c = document.createElement('div');
+      c.className = 'card';
+      const data = analyze(ds.climbs, levelOpts);
+      c.innerHTML = `<h3>${title}</h3><div class="meta">${meta}</div>
+        <div class="hero">${data.level != null ? fmtGrade(gradeAt(data.level)) : '–'}<small>truth ${fmtGrade(gradeAt(ds.climbs.at(-1).truth))}</small></div>
+        <div class="progress-chart"></div>`;
+      parent.appendChild(c);
+      const holder = c.querySelector('.progress-chart');
+      renderProgress(holder, data, { height: 200, ...scaleOpts });
+      if (showTruth) truthLine(holder, data, scaleOpts);
+    }
+
+    function gridSection(title, rows, cols, make) {
+      const h = document.createElement('h2');
+      h.textContent = title;
+      out.appendChild(h);
+      const g = document.createElement('div');
+      g.className = 'grid';
+      g.style.setProperty('--cols', cols.length);
+      out.appendChild(g);
+      rows.forEach((row) => {
+        const l = document.createElement('div');
+        l.className = 'rowlabel';
+        l.textContent = `${row.name} — ${row.note} (${row.climbs.length} climbs)`;
+        g.appendChild(l);
+        cols.forEach((col) => make(g, row, col));
+      });
+    }
+
+    // ---------- metrics ----------
+    function metrics(ds, levelOpts) {
+      const data = analyze(ds.climbs, levelOpts);
+      const pts = data.pts.filter((p) => p.level != null);
+      const err = pts.map((p) => p.level - p.truth);
+      const bias = err.reduce((s, v) => s + v, 0) / err.length;
+      const mae = err.reduce((s, v) => s + Math.abs(v), 0) / err.length;
+      const anchors = data.pts.filter((p) => p.anchor).map((p) => p.level);
+      let rough = 0;
+      for (let i = 2; i < anchors.length; i++) rough += Math.abs(anchors[i] - 2 * anchors[i - 1] + anchors[i - 2]);
+      rough /= Math.max(1, anchors.length - 2);
+      // lag: climbs after truth reaches its final plateau until level is within 1 step of it
+      let lag = null;
+      if (ds.lagTarget) {
+        const target = ds.climbs.at(-1).truth;
+        const start = data.pts.findIndex((p) => p.truth >= target - 0.01);
+        const hit = data.pts.findIndex((p, i) => i >= start && p.level != null && p.level >= target - 1);
+        lag = hit < 0 ? Infinity : hit - start;
+      }
+      const tail = pts.slice(-10).map((p) => Math.abs(p.level - p.truth));
+      const end = tail.reduce((s, v) => s + v, 0) / tail.length;
+      return { bias, mae, rough, lag, end };
+    }
+
+    const pick = params.get('pick');
+    const levelEntries = pick ? pick.split(',').map((i) => Object.entries(LEVELS)[+i]) : Object.entries(LEVELS);
+    if (view === 'levels') {
+      gridSection('Level rules (linear scale)', sets, levelEntries, (g, ds, [name, lo]) =>
+        card(g, name, ds.name, ds, lo, { scale: 'linear', minSpan: 12 }));
+    }
+    if (view === 'scales') {
+      const lo = params.get('level') ? LEVELS[params.get('level')] : LEVELS['climbs 10 / top 3 / ema .3'];
+      const sp = params.get('spick');
+      gridSection('Y-scales', sets, sp ? sp.split(',').map((i) => Object.entries(SCALES)[+i]) : Object.entries(SCALES), (g, ds, [name, so]) => card(g, name, ds.name, ds, lo, { below: 6, strip: 0.16, minSpan: 12, ...so }));
+    }
+    if (view === 'final') {
+      const lo = JSON.parse(params.get('lo') || 'null') || {};
+      const so = JSON.parse(params.get('so') || 'null') || {};
+      gridSection('Final candidate', sets, [['final', so]], (g, ds) => card(g, 'final', ds.name, ds, lo, so, params.get('truth') !== '0'));
+    }
+    if (view === 'metrics') {
+      const h = document.createElement('h2');
+      h.textContent = 'Level rules vs. true ability (in scale steps; 6 steps = 1 grade)';
+      out.appendChild(h);
+      const t = document.createElement('table');
+      const cols = ['bias', 'mae', 'rough'];
+      let html = `<tr><th>rule</th>${DATASETS.map((d) => `<th colspan="3">${d.id}</th>`).join('')}<th>lag</th></tr>`;
+      html += `<tr><th></th>${DATASETS.map(() => cols.map((c) => `<th>${c}</th>`).join('')).join('')}<th>climbs</th></tr>`;
+      const rows = levelEntries.map(([name, lo]) => [name, DATASETS.map((d) => metrics(d, lo))]);
+      rows.forEach(([name, ms]) => {
+        html += `<tr><td>${name}</td>${ms.map((m) => cols.map((c) => `<td>${m[c].toFixed(2)}</td>`).join('')).join('')}<td>${ms.map((m) => m.lag).filter((l) => l != null).join(' / ')}</td></tr>`;
+      });
+      t.innerHTML = html;
+      out.appendChild(t);
+      window.METRICS = rows.map(([name, ms]) => ({ name, ...Object.fromEntries(ms.map((m, i) => [DATASETS[i].id, m])) }));
+    }
+  </script>
+</body>
+</html>

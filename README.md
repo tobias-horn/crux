@@ -3,7 +3,9 @@
 A minimal climbing log. It's a PWA built with [Framework7](https://framework7.io) 9 in its iOS 26 (Liquid Glass) theme.
 
 - **Log**: date, grade and whether you sent it. *Details* adds the type (lead, top-rope, auto-belay) and notes. Tap a climb to edit it, or swipe it left to delete it. The **…** button holds backup export/import.
-- **Progress**: every climb in order, with a smoothed *level* line, plus a grade pyramid.
+- **Progress**: every climb in order, with a smoothed *level* line, plus a grade pyramid. *Level* = average of your 3 hardest sends among your last 12 sends (from the 6th send on). The y-axis focuses on your level: climbs more than a grade below it are compressed into a gray band.
+
+`lab/` (open `/lab/` on the dev server) renders the chart on synthetic climbers with a known true ability and scores level rules against it. The defaults live in `LEVEL_DEFAULTS` / `SCALE_DEFAULTS` in `js/chart.js`.
 
 ## Grades
 
