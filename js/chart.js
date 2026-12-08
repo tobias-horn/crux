@@ -7,10 +7,12 @@ const NS = 'http://www.w3.org/2000/svg';
 //   method 'climbs':  mean of the `top` hardest sends among the last `window` climbs
 //   method 'sends':   mean of the `top` hardest among the last `window` sends
 //   method 'session': per session (day), mean of its `top` hardest sends
+//   method 'centered': mean of the `top` hardest among the `window` sends nearest
+//                      to each climb, then a centered moving average (`ma`)
 // `smooth` is an EMA factor (1 = no smoothing). Early on it averages all values
 // so far (factor 1/k), so the line isn't anchored to the first warm-ups.
 // `minSends`: no level until this many sends are logged.
-export const LEVEL_DEFAULTS = { method: 'sends', window: 12, top: 3, smooth: 0.4, minSends: 6, adaptive: true };
+export const LEVEL_DEFAULTS = { method: 'centered', window: 10, top: 3, smooth: 0.4, minSends: 3, adaptive: true, ma: 3 };
 
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 const topMean = (grades, k) => (grades.length ? mean([...grades].sort((a, b) => b - a).slice(0, k)) : null);
@@ -37,6 +39,34 @@ function computeLevels(pts, o) {
         p.anchor = false;
       });
       s.pts[s.pts.length - 1].anchor = ema != null;
+    });
+    return;
+  }
+  if (o.method === 'centered') {
+    // Each climb looks at the `window` sends nearest to it (before and after), so the
+    // line covers the whole history without lag. At the right edge this is simply
+    // your last `window` sends, i.e. your current level.
+    const sends = pts.filter((p) => p.sent).map((p) => p.g);
+    let before = 0;
+    const raw = pts.map((p) => {
+      if (p.sent) before++;
+      if (sends.length < o.minSends) return null;
+      const w = Math.min(o.window, sends.length);
+      const start = Math.max(0, Math.min(before - Math.ceil(w / 2), sends.length - w));
+      return topMean(sends.slice(start, start + w), o.top);
+    });
+    // light centered moving average (half-width o.ma), shrinking at the edges
+    pts.forEach((p, i) => {
+      p.rawLevel = raw[i];
+      if (raw[i] == null) {
+        p.level = null;
+        p.anchor = false;
+        return;
+      }
+      const h = Math.min(o.ma, i, pts.length - 1 - i);
+      const win = raw.slice(i - h, i + h + 1);
+      p.level = mean(win);
+      p.anchor = true;
     });
     return;
   }
@@ -252,11 +282,12 @@ export function renderProgress(container, data, opts = {}) {
   }
   let lastLabelY = Infinity;
   const gFrom = Math.max(0, Math.ceil(sc.sLo ?? sc.lo));
-  // A tight band also gets lines at the "+" grades, so it never shows just one line.
-  const plusLines = sc.hi - sc.lo <= 18;
+  // A tight band also gets lines at the "−" and "+" grades. Those are evenly spaced
+  // (two steps apart), unlike whole + "+" alone, which alternate 2 and 4 steps.
+  const fineLines = sc.hi - sc.lo <= 18;
   for (let g = Math.min(GRADES.length - 1, Math.floor(sc.hi)); g >= gFrom; g--) {
-    const plus = /^\d+\+$/.test(GRADES[g]);
-    if (!isWholeGrade(g) && !(plusLines && plus && g >= sc.lo)) continue;
+    const fine = /^\d+[-+]$/.test(GRADES[g]);
+    if (!isWholeGrade(g) && !(fineLines && fine && g >= sc.lo)) continue;
     const gy = y(g);
     if (gy < pad.top - 0.5 || gy > pad.top + ih + 0.5) continue;
     const inStrip = sc.stripTop != null && g < sc.lo;

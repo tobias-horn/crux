@@ -60,6 +60,11 @@
       'sends 12 / top 3 / ema .5 start6': { method: 'sends', window: 12, top: 3, smooth: 0.5, minSends: 6, adaptive: true },
       'sends 12 / top 3 / ema .4 start6': { method: 'sends', window: 12, top: 3, smooth: 0.4, minSends: 6, adaptive: true },
       'sends 10 / top 3 / ema .5 start6': { method: 'sends', window: 10, top: 3, smooth: 0.5, minSends: 6, adaptive: true },
+      'centered 12 / top 3': { method: 'centered', window: 12, top: 3, minSends: 3, ma: 0 },
+      'centered 8 / top 3': { method: 'centered', window: 8, top: 3, minSends: 3, ma: 0 },
+      'centered 8 / top 3 / ma 3': { method: 'centered', window: 8, top: 3, minSends: 3, ma: 3 },
+      'centered 10 / top 3 / ma 3': { method: 'centered', window: 10, top: 3, minSends: 3, ma: 3 },
+      'centered 6 / top 2 / ma 3': { method: 'centered', window: 6, top: 2, minSends: 3, ma: 3 },
       'sends 12 / top 3 / ema .3 no-adapt': { method: 'sends', window: 12, top: 3, smooth: 0.3, minSends: 3, adaptive: false },
     };
     const SCALES = {
