@@ -63,7 +63,6 @@ export default (props, { $h, $store, $el, $onMounted, $onUpdated, $onBeforeUnmou
             <span><i class="lg-dot lg-open"></i>Not sent</span>
           </div>
         </div>
-        <div class="chart-footnote">${data.level == null ? `Your level appears after ${LEVEL_DEFAULTS.minSends} sends. ` : ''}Level is the average of your 3 hardest sends among your last 12, smoothed. Climbs are plotted in order. Climbs far below your level are compressed into a gray band at the bottom.</div>
 
         <div class="chart-card">
           <div class="chart-header">
@@ -76,6 +75,7 @@ export default (props, { $h, $store, $el, $onMounted, $onUpdated, $onBeforeUnmou
           </div>
           <div class="pyramid"></div>
         </div>
+        <div class="chart-footnote">${data.level == null ? `Your level appears after ${LEVEL_DEFAULTS.minSends} sends. ` : ''}Level is the average of your 3 hardest sends among your last 12, smoothed. Climbs are plotted in order. Climbs far below your level are compressed into the gray band at the bottom of the chart.</div>
       ` : $h`
         <div class="chart-card empty-card">
           <svg viewBox="0 0 64 40" class="empty-art" aria-hidden="true">
