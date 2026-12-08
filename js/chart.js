@@ -9,10 +9,14 @@ const NS = 'http://www.w3.org/2000/svg';
 //   method 'session': per session (day), mean of its `top` hardest sends
 //   method 'centered': mean of the `top` hardest among the `window` sends nearest
 //                      to each climb, then a centered moving average (`ma`)
+//   method 'trailing': mean of the `top` hardest among your last `window` sends at
+//                      each climb (no look-ahead), then a centered moving average.
+//                      window 'auto' = a third of your sends, between wMin and wMax,
+//                      so progress shows in a short log too. (Default.)
 // `smooth` is an EMA factor (1 = no smoothing). Early on it averages all values
 // so far (factor 1/k), so the line isn't anchored to the first warm-ups.
 // `minSends`: no level until this many sends are logged.
-export const LEVEL_DEFAULTS = { method: 'centered', window: 10, top: 3, smooth: 0.4, minSends: 3, adaptive: true, ma: 3 };
+export const LEVEL_DEFAULTS = { method: 'trailing', window: 'auto', wMin: 4, wMax: 10, top: 2, ma: 3, minSends: 1, smooth: 0.4, adaptive: true };
 
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 const topMean = (grades, k) => (grades.length ? mean([...grades].sort((a, b) => b - a).slice(0, k)) : null);
@@ -39,6 +43,33 @@ function computeLevels(pts, o) {
         p.anchor = false;
       });
       s.pts[s.pts.length - 1].anchor = ema != null;
+    });
+    return;
+  }
+  if (o.method === 'trailing') {
+    // Only sends up to each climb count (no look-ahead), over a short window so
+    // progress shows even in a small log. window 'auto' grows with the log.
+    const total = pts.filter((p) => p.sent).length;
+    const w = o.window === 'auto' ? Math.max(o.wMin, Math.min(o.wMax, Math.round(total / 3))) : o.window;
+    const pool = [];
+    const raw = pts.map((p) => {
+      if (p.sent) pool.push(p.g);
+      if (pool.length < o.minSends) return null;
+      return topMean(pool.slice(-w), o.top);
+    });
+    pts.forEach((p, i) => {
+      p.rawLevel = raw[i];
+      p.anchor = raw[i] != null;
+      if (raw[i] == null) {
+        p.level = null;
+        return;
+      }
+      // light centered moving average, symmetric and shrinking at both ends, so
+      // the last point is exactly your current level
+      const h = Math.min(o.ma, pts.length - 1 - i);
+      const win = [];
+      for (let j = i - h; j <= i + h; j++) if (j >= 0 && raw[j] != null) win.push(raw[j]);
+      p.level = mean(win);
     });
     return;
   }

@@ -65,6 +65,13 @@
       'centered 8 / top 3 / ma 3': { method: 'centered', window: 8, top: 3, minSends: 3, ma: 3 },
       'centered 10 / top 3 / ma 3': { method: 'centered', window: 10, top: 3, minSends: 3, ma: 3 },
       'centered 6 / top 2 / ma 3': { method: 'centered', window: 6, top: 2, minSends: 3, ma: 3 },
+      'trail 4 / top 2 / ma 2': { method: 'trailing', window: 4, top: 2, minSends: 1, ma: 2 },
+      'trail 5 / top 2 / ma 2': { method: 'trailing', window: 5, top: 2, minSends: 1, ma: 2 },
+      'trail 6 / top 3 / ma 2': { method: 'trailing', window: 6, top: 3, minSends: 1, ma: 2 },
+      'trail 6 / top 2 / ma 3': { method: 'trailing', window: 6, top: 2, minSends: 1, ma: 3 },
+      'trail auto / top 2 / ma 2': { method: 'trailing', window: 'auto', wMin: 4, wMax: 10, top: 2, minSends: 1, ma: 2 },
+      'trail auto / top 2 / ma 3': { method: 'trailing', window: 'auto', wMin: 4, wMax: 10, top: 2, minSends: 1, ma: 3 },
+      'trail auto8 / top 2 / ma 3': { method: 'trailing', window: 'auto', wMin: 4, wMax: 8, top: 2, minSends: 1, ma: 3 },
       'sends 12 / top 3 / ema .3 no-adapt': { method: 'sends', window: 12, top: 3, smooth: 0.3, minSends: 3, adaptive: false },
     };
     const SCALES = {

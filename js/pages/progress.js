@@ -1,6 +1,6 @@
 import { fmtGrade, gradeAt, GRADES } from '../grades.js';
 import { chronological } from '../store.js';
-import { analyze, renderProgress, renderPyramid, LEVEL_DEFAULTS } from '../chart.js';
+import { analyze, renderProgress, renderPyramid } from '../chart.js';
 
 export default (props, { $h, $store, $el, $onMounted, $onUpdated, $onBeforeUnmount, $on }) => {
   const climbs = $store.getters.climbs;
@@ -75,7 +75,7 @@ export default (props, { $h, $store, $el, $onMounted, $onUpdated, $onBeforeUnmou
           </div>
           <div class="pyramid"></div>
         </div>
-        <div class="chart-footnote">${data.level == null ? `Your level appears after ${LEVEL_DEFAULTS.minSends} sends. ` : ''}Level is the average of your 3 hardest sends out of 10: along the chart, the 10 sends around each climb; today, your last 10. Climbs are plotted in order. Climbs far below your level are compressed into the gray band at the bottom of the chart.</div>
+        <div class="chart-footnote">${data.level == null ? 'Your level appears after your first send. ' : ''}Level is the average of your 2 hardest recent sends (your last 10, fewer while your log is short), lightly smoothed. Climbs are plotted in order. Climbs far below your level are compressed into the gray band at the bottom of the chart.</div>
       ` : $h`
         <div class="chart-card empty-card">
           <svg viewBox="0 0 64 40" class="empty-art" aria-hidden="true">
