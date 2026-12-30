@@ -1,6 +1,6 @@
 import { fmtGrade } from '../grades.js';
-import { gradePicker } from '../form.js';
-import { TYPES, lastGrade } from '../store.js';
+import { gradePicker, openGymMenu } from '../form.js';
+import { TYPES, lastGrade, lastGym } from '../store.js';
 import { openBackupMenu } from '../backup.js';
 import { toISODate, fmtDay } from '../dates.js';
 
@@ -18,6 +18,9 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
   let sent = true;
   let type = 'lead';
   let note = '';
+  let route = '';
+  let pickedGym = null; // chosen in the form; otherwise the gym of the last entered climb
+  const gym = () => pickedGym ?? lastGym(climbs.value);
   let detailsOpen = false;
 
   const picker = gradePicker(
@@ -29,6 +32,17 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
     },
   );
   const openPicker = () => picker.open();
+  const openGyms = (e) =>
+    openGymMenu(
+      $f7,
+      climbs.value,
+      gym(),
+      (g) => {
+        pickedGym = g;
+        $update();
+      },
+      e.currentTarget,
+    );
   const openEdit = (id) => $f7router.navigate(`/climb/${id}/`);
 
   const setType = (t) => {
@@ -46,20 +60,25 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
     if (!date || !grade || saving) return;
     saving = true;
     try {
-      await $store.dispatch('addClimb', { date, grade, sent, type, note });
+      await $store.dispatch('addClimb', { date, grade, sent, type, note, gym: gym(), route });
     } catch (err) {
       $f7.dialog.alert(`The climb could not be saved: ${err.message || err}`, 'Not saved');
       return;
     } finally {
       saving = false;
     }
-    // Keep date, grade and type for the next climb of the session; clear notes.
+    // Keep date, gym, grade and type for the next climb of the session; clear the
+    // route and notes.
     note = '';
+    route = '';
+    pickedGym = null;
     sent = true;
     const cb = $el.value.find('.toggle input')[0];
     if (cb) cb.checked = true;
     const ta = $el.value.find('textarea')[0];
     if (ta) ta.value = '';
+    const ri = $el.value.find('.route-input')[0];
+    if (ri) ri.value = '';
     $f7.toast.show({ text: `${fmtGrade(grade)} logged`, icon: `<i class="toast-check">${CHECK}</i>`, cssClass: 'crux-toast' });
     $update();
   };
@@ -98,6 +117,10 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
     return [...byDate.entries()];
   };
 
+  // The gym goes in the day's title if it's the same for all climbs, else in the rows.
+  const dayGym = (items) => (items.every((c) => c.gym === items[0].gym) ? items[0].gym : '');
+  const rowInfo = (c, shared) => [c.route && `Route ${c.route}`, !shared && c.gym].filter(Boolean).join(' · ');
+
   return () => $h`
   <div class="page page-log">
     <div class="navbar navbar-large navbar-transparent">
@@ -125,6 +148,26 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
                 </div>
               </div>
             </div>
+          </li>
+          <li class="no-chevron">
+            <a class="item-link item-content" @click=${(e) => openGyms(e)}>
+              <div class="item-inner">
+                <div class="item-title">Gym</div>
+                <div class="item-after gym-value ${gym() ? '' : 'is-empty'}"><span>${gym() || 'None'}</span></div>
+              </div>
+            </a>
+          </li>
+          <li>
+            <label class="item-content">
+              <div class="item-inner">
+                <div class="item-title">Route</div>
+                <div class="item-after">
+                  <input type="text" class="route-input" value=${route} placeholder="Optional" maxlength="40"
+                    autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                    @input=${(e) => { route = e.target.value; }} @keydown=${(e) => { if (e.key === 'Enter') e.target.blur(); }} />
+                </div>
+              </div>
+            </label>
           </li>
           <li class="no-chevron">
             <a class="item-link item-content" @click=${openPicker}>
@@ -180,7 +223,7 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
       </div>
 
       ${groups().map(([day, items]) => $h`
-        <div class="block-title">${fmtDay(day)}</div>
+        <div class="block-title">${[fmtDay(day), dayGym(items)].filter(Boolean).join(' · ')}</div>
         <div class="list list-strong-ios list-dividers-ios inset-ios climb-list">
           <ul>
             ${items.map((c) => $h`
@@ -193,6 +236,7 @@ export default (props, { $h, $f7, $f7router, $store, $update, $on, $el, $onMount
                     <div class="item-inner">
                       <div class="item-title">
                         <span class="climb-grade">${fmtGrade(c.grade)}</span>
+                        ${rowInfo(c, dayGym(items)) ? $h`<div class="item-footer">${rowInfo(c, dayGym(items))}</div>` : ''}
                         ${c.note ? $h`<div class="item-footer">${c.note}</div>` : ''}
                       </div>
                       <div class="item-after">${typeLabel(c.type)}</div>

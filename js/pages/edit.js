@@ -2,7 +2,7 @@
 import { fmtGrade } from '../grades.js';
 import { TYPES } from '../store.js';
 import { toISODate } from '../dates.js';
-import { gradePicker } from '../form.js';
+import { gradePicker, openGymMenu } from '../form.js';
 
 const CLOSE = '<svg class="nav-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 9l10 10M19 9L9 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const CHECK = '<svg class="nav-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 14.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -23,6 +23,18 @@ export default (props, { $h, $f7, $f7route, $store, $update, $on, $el }) => {
   );
   $on('popupClosed', () => picker.destroy());
 
+  const openGyms = (e) =>
+    openGymMenu(
+      $f7,
+      $store.state.climbs,
+      draft.gym,
+      (g) => {
+        draft.gym = g;
+        $update();
+      },
+      e.currentTarget,
+    );
+
   const close = () => $f7.popup.close($el.value);
 
   const save = async () => {
@@ -36,6 +48,8 @@ export default (props, { $h, $f7, $f7route, $store, $update, $on, $el }) => {
         sent: draft.sent,
         type: draft.type,
         note: draft.note,
+        gym: draft.gym,
+        route: draft.route,
       });
       close();
     } catch (err) {
@@ -89,6 +103,26 @@ export default (props, { $h, $f7, $f7route, $store, $update, $on, $el }) => {
                       </div>
                     </div>
                   </div>
+                </li>
+                <li class="no-chevron">
+                  <a class="item-link item-content" @click=${(e) => openGyms(e)}>
+                    <div class="item-inner">
+                      <div class="item-title">Gym</div>
+                      <div class="item-after gym-value ${draft.gym ? '' : 'is-empty'}"><span>${draft.gym || 'None'}</span></div>
+                    </div>
+                  </a>
+                </li>
+                <li>
+                  <label class="item-content">
+                    <div class="item-inner">
+                      <div class="item-title">Route</div>
+                      <div class="item-after">
+                        <input type="text" class="route-input" value=${draft.route} placeholder="Optional" maxlength="40"
+                          autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                          @input=${(e) => { draft.route = e.target.value; }} @keydown=${(e) => { if (e.key === 'Enter') e.target.blur(); }} />
+                      </div>
+                    </div>
+                  </label>
                 </li>
                 <li class="no-chevron">
                   <a class="item-link item-content" @click=${() => picker.open()}>

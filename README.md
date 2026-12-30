@@ -2,7 +2,7 @@
 
 A minimal climbing log. It's a PWA built with [Framework7](https://framework7.io) 9 in its iOS 26 (Liquid Glass) theme.
 
-- **Log**: date, grade and whether you sent it. *Details* adds the type (lead, top-rope, auto-belay) and notes. Tap a climb to edit it, or swipe it left to delete it. The **…** button holds backup export/import.
+- **Log**: date, gym, route, grade and whether you sent it. The gym defaults to the one of the last climb you entered; the route (number or name) is optional. *Details* adds the type (lead, top-rope, auto-belay) and notes. Tap a climb to edit it, or swipe it left to delete it. The **…** button holds backup export/import.
 - **Progress**: every climb in order, with a smoothed *level* line, plus a grade pyramid. *Level* = average of your 2 hardest recent sends at each point (the last 10 sends, fewer while the log is short), lightly smoothed. The y-axis focuses on your level: climbs more than a grade below it are compressed into a gray band.
 
 `lab/` (open `/lab/` on the dev server) renders the chart on synthetic climbers with a known true ability and scores level rules against it. The defaults live in `LEVEL_DEFAULTS` / `SCALE_DEFAULTS` in `js/chart.js`.
@@ -25,6 +25,8 @@ Everything stays on the device.
 On every launch the app calls `navigator.storage.persist()`. iOS grants this to apps opened from the Home Screen, which protects the data from automatic eviction.
 
 Keep the app on the same URL (origin). A different domain means a different, empty storage. Export a backup before moving.
+
+Gym and route are plain text on each climb. There is no separate gym list: the selector shows every gym found in the log, latest first. So mirror, snapshots, backups and imports cover gyms without extra code, and a gym disappears from the selector once no climb uses it.
 
 ### Changing the data structure
 

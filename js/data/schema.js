@@ -13,10 +13,10 @@
 // Charts and stats are always computed from the stored climbs, so changing them
 // never needs a migration.
 
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 
 /*
- * Climb (v3):
+ * Climb (v4):
  * {
  *   id: string,        stable unique id
  *   seq: number,       input order; breaks ties within a date
@@ -25,6 +25,10 @@ export const DATA_VERSION = 3;
  *   sent: boolean,     completed or not
  *   type: 'lead' | 'toprope' | 'autobelay',
  *   note: string,
+ *   gym: string,       gym name, '' = not set. The list of gyms is derived from the
+ *                      climbs (see gymNames() in store.js), so there is no second
+ *                      record to keep in sync, back up or restore.
+ *   route: string,     the gym's route number or name ('12', '12a'), '' = not set
  *   createdAt: number  ms timestamp (0 = unknown)
  *   updatedAt?: number ms timestamp of the last edit (optional)
  * }
@@ -53,6 +57,10 @@ export const MIGRATIONS = {
       const grade = [`${n}-`, `${n}-/${n}`, `${n}`, `${n}/${n}+`, `${n}+`, `${n}+/${n + 1}-`][r];
       return { ...rest, grade };
     }),
+
+  // v3 → v4: gym and route, both optional. Existing values win: a mirror written
+  // by an older build can be stamped v3 and still contain v4 climbs.
+  4: (climbs) => climbs.map((c) => ({ ...c, gym: c.gym ?? '', route: c.route ?? '' })),
 };
 
 export function migrate(climbs, fromVersion) {
@@ -76,6 +84,8 @@ export function normalizeClimb(c) {
     sent: !!c.sent,
     type: c.type || 'lead',
     note: c.note || '',
+    gym: String(c.gym ?? '').trim(),
+    route: String(c.route ?? '').trim(),
     createdAt: Number.isFinite(c.createdAt) ? c.createdAt : 0,
   };
   Object.keys(out).forEach((k) => out[k] === undefined && delete out[k]);

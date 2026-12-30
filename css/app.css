@@ -101,6 +101,47 @@ body {
   align-items: center;
 }
 
+.log-form .gym-value {
+  padding-left: 12px;
+  color: var(--f7-text-color);
+  font-size: 17px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.log-form .gym-value span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log-form .gym-value.is-empty {
+  color: var(--c-label2);
+}
+.log-form .item-title {
+  flex-shrink: 0;
+}
+/* a long list of gyms scrolls; Add Gym and Cancel stay in view */
+.gym-menu .actions-group:first-child {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.gym-menu .actions-button-text {
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+.list .route-input {
+  width: 160px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 17px;
+  text-align: right;
+}
+.route-input::placeholder {
+  color: var(--c-label2);
+}
+
 /* details disclosure */
 .details-toggle {
   cursor: pointer;
